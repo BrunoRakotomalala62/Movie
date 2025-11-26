@@ -153,7 +153,7 @@ app.get('/recherche', async (req, res) => {
     }
     
     const resultsWithMp4 = await Promise.all(
-      movies.slice(0, 10).map(async (movie) => {
+      movies.map(async (movie) => {
         if (movie.detailPath && movie.subjectId) {
           const details = await getMovieDetails(movie.detailPath, movie.subjectId);
           return {
