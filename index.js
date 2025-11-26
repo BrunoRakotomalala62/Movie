@@ -159,15 +159,17 @@ app.get('/recherche', async (req, res) => {
           const details = await getMovieDetails(movie.detailPath, movie.subjectId);
           const mp4Url = details.mp4Url;
           
+          const videoBase64 = mp4Url ? Buffer.from(mp4Url).toString('base64') : null;
+          
           return {
             title: movie.title,
             image: movie.image,
             mp4Url: mp4Url,
             downloadUrl: mp4Url ? {
-              '360p': `${baseUrl}/download?video=${encodeURIComponent(mp4Url)}&qualite=360p`,
-              '480p': `${baseUrl}/download?video=${encodeURIComponent(mp4Url)}&qualite=480p`,
-              '720p': `${baseUrl}/download?video=${encodeURIComponent(mp4Url)}&qualite=720p`,
-              '1080p': `${baseUrl}/download?video=${encodeURIComponent(mp4Url)}&qualite=1080p`
+              '360p': `${baseUrl}/download?video=${videoBase64}&qualite=360p`,
+              '480p': `${baseUrl}/download?video=${videoBase64}&qualite=480p`,
+              '720p': `${baseUrl}/download?video=${videoBase64}&qualite=720p`,
+              '1080p': `${baseUrl}/download?video=${videoBase64}&qualite=1080p`
             } : null,
             rating: movie.rating,
             year: movie.year,
@@ -202,18 +204,19 @@ app.get('/recherche', async (req, res) => {
 });
 
 app.get('/download', async (req, res) => {
-  const videoUrl = req.query.video;
+  const videoUrlBase64 = req.query.video;
   const qualite = req.query.qualite || '360p';
   
-  if (!videoUrl) {
+  if (!videoUrlBase64) {
     return res.status(400).json({
       error: 'Le paramètre "video" est requis',
-      exemple: '/download?video=URL_VIDEO&qualite=360p',
+      exemple: '/download?video=URL_VIDEO_BASE64&qualite=360p',
       qualites_disponibles: ['360p', '480p', '720p', '1080p']
     });
   }
   
   try {
+    const videoUrl = Buffer.from(videoUrlBase64, 'base64').toString('utf-8');
     let finalUrl = videoUrl;
     
     const qualityMap = {
