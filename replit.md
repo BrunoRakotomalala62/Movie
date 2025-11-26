@@ -1,25 +1,59 @@
-# Movie Scraper
+# Movie Scraper API
 
 ## Overview
-A Node.js web scraper that fetches HTML content from MovieBox website for movie searches.
+API Node.js qui scrape MovieBox pour rechercher des films et récupérer les URLs des vidéos MP4.
 
-## Project Structure
-- `index.js` - Main scraper script using axios
-- `web.html` - Output file containing scraped HTML content
-- `package.json` - Node.js dependencies
+## Endpoint
 
-## How it Works
-The script uses axios to make HTTP GET requests to MovieBox's search page and saves the resulting HTML to a file.
+### GET /recherche?video=<keyword>
 
-## Dependencies
-- axios - HTTP client for making requests
-- fs - Node.js built-in file system module
+Recherche des films par mot-clé et retourne :
+- Titre du film
+- URL de l'image (poster)
+- URL de la vidéo MP4
+- Note IMDB
+- Année de sortie
+- Genre
 
-## Running the Script
-Run the workflow "Movie Scraper" or execute:
+**Exemple de requête :**
+```
+GET /recherche?video=cyborg
+```
+
+**Exemple de réponse :**
+```json
+{
+  "keyword": "cyborg",
+  "count": 10,
+  "results": [
+    {
+      "title": "Cyborg",
+      "image": "https://pbcdnw.aoneroom.com/image/.../xxx.jpg",
+      "mp4Url": "https://macdn.aoneroom.com/media/.../xxx.mp4",
+      "rating": "5.0",
+      "year": "1989",
+      "genre": "Action,Science-Fiction,Thriller"
+    }
+  ]
+}
+```
+
+## Technologies
+- Node.js
+- Express.js
+- Axios (requêtes HTTP)
+- Cheerio (parsing HTML)
+
+## Structure
+- `index.js` - Serveur Express avec l'API de scraping
+- `package.json` - Dépendances Node.js
+
+## Démarrage
 ```bash
 node index.js
 ```
 
+Le serveur démarre sur le port 5000.
+
 ## Recent Changes
-- November 26, 2025: Initial setup with axios web scraper for MovieBox
+- November 26, 2025: Création de l'API avec route GET /recherche
